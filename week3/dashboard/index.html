@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#14251a">
+  <title>NEO | Week 3 IoT Dashboard</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon">N</span><span>NEO <small>IoT LAB</small></span></div>
+    <div class="side-caption">WEEK 03 PROJECT</div>
+    <a class="nav active" href="#overview">▦ &nbsp; Overview</a>
+    <a class="nav" href="#telemetry">⌁ &nbsp; Live telemetry</a>
+    <a class="nav" href="#control">◉ &nbsp; Device control</a>
+    <a class="nav" href="#connection">⚙ &nbsp; MQTT settings</a>
+    <div class="sidebar-spacer"></div>
+    <div class="site-card"><div class="site-icon">ESP</div><div><b>IoT Lab • Station 01</b><small>Wokwi ESP32 simulator</small></div></div>
+    <p class="side-note">TWO-WAY COMMUNICATION<br>Sensor monitoring + remote output</p>
+  </aside>
+
+  <main class="main" id="overview">
+    <header class="header">
+      <div><p class="eyebrow">PROJECT WORKSPACE / WEEK 03</p><h1>IoT Monitoring Dashboard</h1>
+      <p class="intro">Live sensor telemetry and remote ESP32 control over MQTT.</p></div>
+      <div class="header-right"><div id="connectionBadge" class="connection offline"><i></i><span id="connectionText">Connecting…</span></div><button id="themeButton" class="theme-button" title="Toggle light and dark theme">◐</button></div>
+    </header>
+
+    <section class="kpis">
+      <article class="panel kpi"><div class="kpi-head">LIVE SENSOR VALUE <span class="kpi-icon sage">⌁</span></div><div class="big-number"><strong id="sensorValue">--</strong><small>/ 4095</small></div><div class="kpi-foot"><span id="sensorPercent">Waiting for ESP32 data</span><span class="live"><i></i> LIVE</span></div><div class="meter"><span id="meterFill"></span></div></article>
+      <article class="panel kpi"><div class="kpi-head">LED OUTPUT STATUS <span class="kpi-icon gold">◉</span></div><div class="state-line"><span id="ledLamp" class="lamp unknown"></span><strong id="ledStatus">Not confirmed</strong></div><div class="kpi-foot"><span>ESP32 • GPIO 2</span><span id="lastCommand">No command sent</span></div><p class="hint">State updates when ESP32 sends confirmation.</p></article>
+      <article class="panel kpi"><div class="kpi-head">SESSION PERFORMANCE <span class="kpi-icon clay">▤</span></div><div class="stats"><div><b id="sampleCount">0</b><small>Samples</small></div><div><b id="averageValue">--</b><small>Average</small></div><div><b id="peakValue">--</b><small>Peak</small></div></div><div class="kpi-foot"><span id="lastUpdate">Last update: never</span><span>Current session</span></div></article>
+    </section>
+
+    <section class="main-grid">
+      <article class="panel chart-panel" id="telemetry">
+        <div class="panel-title"><div><p class="eyebrow">REAL-TIME MONITORING</p><h2>Potentiometer telemetry</h2><p class="description">ADC readings received from ESP32 • range 0–4095</p></div>
+          <div class="chart-tools"><select id="pointLimit" aria-label="Chart point limit"><option value="30">Last 30 points</option><option value="20">Last 20 points</option><option value="10">Last 10 points</option></select><button id="pauseButton" class="small-btn">Pause</button><button id="clearChart" class="small-btn">Clear</button></div>
+        </div>
+        <div class="chart-area"><canvas id="sensorChart"></canvas></div>
+        <div class="chart-foot"><span><i class="line-key"></i> Potentiometer • GPIO 34</span><span id="chartMessage">Waiting for data</span></div>
+      </article>
+
+      <article class="panel control-panel" id="control">
+        <p class="eyebrow">TWO-WAY COMMUNICATION</p><h2>Remote device control</h2><p class="description">Publish an ON/OFF command to your ESP32.</p>
+        <div class="device-box"><span id="largeLamp" class="large-lamp unknown"></span><div><small>DEVICE OUTPUT</small><b id="largeLedStatus">NOT CONFIRMED</b><small>Digital output • GPIO 2</small></div></div>
+        <div class="control-buttons"><button id="onButton" class="action on" disabled>● &nbsp; Turn LED ON</button><button id="offButton" class="action off" disabled>○ &nbsp; Turn LED OFF</button></div>
+        <p id="commandFeedback" class="feedback">Waiting for MQTT connection…</p>
+        <div class="topic-row"><span>Command topic</span><code id="ledTopicText">umesh/esp32/led</code></div>
+        <div class="topic-row"><span>Status topic</span><code id="statusTopicText">umesh/esp32/led/status</code></div>
+      </article>
+    </section>
+
+    <section class="panel connection-panel" id="connection">
+      <div class="panel-title"><div><p class="eyebrow">BROKER CONFIGURATION</p><h2>MQTT connection settings</h2><p class="description">Defaults match the supplied ESP32 sketch.</p></div><button id="settingsToggle" class="small-btn">Show settings</button></div>
+      <div id="settingsContent" class="settings-content hidden">
+        <div class="form-grid">
+          <label>Secure WebSocket broker<input id="brokerInput" value="wss://test.mosquitto.org:8081"></label>
+          <label>Sensor topic<input id="sensorTopicInput" value="umesh/esp32/sensor"></label>
+          <label>LED command topic<input id="ledTopicInput" value="umesh/esp32/led"></label>
+          <label>LED status topic<input id="statusTopicInput" value="umesh/esp32/led/status"></label>
+        </div>
+        <div class="form-actions"><button id="connectButton" class="primary">Apply settings & connect</button><span id="settingsFeedback">Public test broker; no login required.</span></div>
+      </div>
+    </section>
+
+    <section class="bottom-grid">
+      <article class="panel log-panel"><div class="panel-title"><div><p class="eyebrow">SYSTEM EVENTS</p><h2>Activity log</h2></div><button id="clearLog" class="small-btn">Clear log</button></div><div id="eventLog" class="event-log"><p class="empty">No events yet. Waiting for MQTT messages…</p></div></article>
+      <article class="panel export-panel"><p class="eyebrow">ASSESSMENT EVIDENCE</p><h2>Export sensor readings</h2><p class="description">Download the data received during this browser session for your Week 3 evidence.</p><button id="exportButton" class="primary export">↓ &nbsp; Download CSV data</button><p class="notice">Use the public broker for learning only. Do not send personal or confidential data.</p></article>
+    </section>
+    <footer><span>NEO IoT LAB • WEEK 03</span><span>ESP32 · MQTT · HTML · CSS · JavaScript</span></footer>
+  </main>
+</div>
+</body>
+</html>
